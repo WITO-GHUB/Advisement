@@ -16,18 +16,22 @@ const upload = multer({
 });
 
 function normalizeState(state) {
-  if (!state || !Array.isArray(state.completed) || !Array.isArray(state.requirements) ||
+  if (!state || !Array.isArray(state.completed) || !Array.isArray(state.requirements) || !Array.isArray(state.inProgress) ||
+      !Number.isInteger(state.electiveCredit) || state.electiveCredit < 0 || state.electiveCredit > 15 ||
       !state.planned || typeof state.planned !== 'object' || Array.isArray(state.planned) ||
       !Number.isInteger(state.target) || state.target < 1 || state.target > 21 ||
-      state.completed.some(id => !courseById.has(id)) ||
+      [...state.completed, ...state.inProgress].some(id => !courseById.has(id)) ||
       state.requirements.some(id => !requirementIds.has(id)) ||
       Object.entries(state.planned).some(([id, term]) => !courseById.has(id) || !Number.isInteger(term) || term < 1 || term > 8)) {
     return null;
   }
   const completed = new Set(state.completed);
+  const inProgress = new Set(state.inProgress.filter(id => !completed.has(id)));
   return {
     completed: [...completed],
-    planned: Object.fromEntries(Object.entries(state.planned).filter(([id]) => !completed.has(id))),
+    inProgress: [...inProgress],
+    electiveCredit: state.electiveCredit,
+    planned: Object.fromEntries(Object.entries(state.planned).filter(([id]) => !completed.has(id) && !inProgress.has(id))),
     requirements: [...new Set(state.requirements)],
     target: state.target,
   };
@@ -53,7 +57,7 @@ export function createApp(database) {
   });
   app.get('/api/plan', (request, response) => {
     const row = get.get(request.planId);
-    const state = row ? JSON.parse(row.state) : emptyState;
+    const state = row ? { ...emptyState, ...JSON.parse(row.state) } : emptyState;
     response.json({ state, analysis: analyze(state) });
   });
   app.put('/api/plan', express.json({ limit: '16kb' }), (request, response) => {
