@@ -116,6 +116,7 @@ function roadmap() {
   const analysis = plan.analysis;
   return [
     heading('Degree roadmap', 'The CSUN eight-semester sequence and your planned courses. Edit a course to move it between terms.'),
+    el('p', { class: 'notice' }, 'One course taken for the degree must carry an Ethnic Studies designation.'),
     el('div', { class: 'term-grid' }, catalog.semesterUnits.map((total, index) => {
       const term = index + 1;
       const core = analysis.courses.filter(entry => !entry.group && entry.term === term);
