@@ -10,5 +10,8 @@
     "start": "node server.js",
     "test": "node --test"
   },
-  "type": "module"
+  "type": "module",
+  "name": "csun-advisement",
+  "version": "1.0.0",
+  "private": true
 }
